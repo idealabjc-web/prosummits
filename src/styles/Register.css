@@ -1688,10 +1688,100 @@
   }
 }
 
+/* ── Payment Method Selector ── */
+.pay-method-section { margin-top: 8px; }
+
+.pay-method-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.pay-method-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  padding: 20px 22px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pay-method-card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.pay-method-card.active {
+  background: rgba(244, 123, 32, 0.05);
+  border-color: #F47B20;
+  box-shadow: 0 0 20px rgba(244, 123, 32, 0.1);
+}
+
+.pay-method-card.active.bank {
+  background: rgba(0, 167, 157, 0.05);
+  border-color: #00A79D;
+  box-shadow: 0 0 20px rgba(0, 167, 157, 0.12);
+}
+
+.pay-method-check {
+  position: absolute;
+  top: 12px; right: 12px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: #F47B20;
+  color: #04101C;
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(244, 123, 32, 0.35);
+}
+
+.pay-method-check.bank {
+  background: #00A79D;
+  box-shadow: 0 2px 8px rgba(0, 167, 157, 0.35);
+}
+
+.pay-method-icon { font-size: 1.8rem; line-height: 1; }
+
+.pay-method-meta h4 { font-size: 1rem; font-weight: 700; color: #fff; margin: 0 0 4px; }
+.pay-method-meta p  { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin: 0; line-height: 1.4; }
+
+.pay-method-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+.pay-badge { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 4px; }
+.pay-badge.visa  { background: rgba(25,72,194,0.2);   color: #6b9fff; border: 1px solid rgba(107,159,255,0.2); }
+.pay-badge.mc    { background: rgba(235,0,27,0.15);   color: #ff7b7b; border: 1px solid rgba(255,123,123,0.2); }
+.pay-badge.amex  { background: rgba(0,114,206,0.15);  color: #5eb8ff; border: 1px solid rgba(94,184,255,0.2); }
+.pay-badge.wire  { background: rgba(0,167,157,0.15);  color: #00A79D; border: 1px solid rgba(0,167,157,0.25); }
+.pay-badge.ach   { background: rgba(109,190,69,0.12); color: #6DBE45; border: 1px solid rgba(109,190,69,0.2); }
+
+.pay-bank-info-strip {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: rgba(0,167,157,0.06); border: 1px solid rgba(0,167,157,0.2);
+  border-radius: 12px; padding: 14px 18px;
+  font-size: 0.83rem; color: rgba(255,255,255,0.65); line-height: 1.5;
+}
+.pay-bank-strip-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+.pay-bank-info-strip strong { color: #00A79D; }
+
+.reg-continue-btn.bank-transfer-btn {
+  background: linear-gradient(135deg, #00A79D, #007a72);
+  box-shadow: 0 10px 40px rgba(0, 167, 157, 0.22);
+}
+.reg-continue-btn.bank-transfer-btn:hover:not(:disabled) {
+  box-shadow: 0 15px 50px rgba(0, 167, 157, 0.38);
+}
+
 /* ══════════ Responsive ══════════ */
 @media (max-width: 850px) {
   .participation-grid,
-  .packages-grid {
+  .packages-grid,
+  .pay-method-grid {
     grid-template-columns: 1fr;
   }
 

@@ -1,15 +1,122 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
 import Footer from "../components/Footer";
 import { client, urlFor } from "../lib/sanity";
 import { SPEAKERS } from "../data/constants";
+import MasonryGrid from "../components/ui/masonry-grid";
 import "../styles/pages.css";
 import "../styles/Ambassadors.css";
+import "../styles/MasonryGrid.css";
 import AnimatedSpeakersGallery from "../components/AnimatedSpeakersGallery";
 import coverImg from "../assets/ambassadors/Ambassador-img.png";
 import banner2Img from "../assets/ambassadors/S_Calleri.jpg";
 import banner1Img from "../assets/ambassadors/T_Calleri.jpg";
+
+const ALL_17_SPEAKERS_FALLBACK = [
+  {
+    name: "Dr. Ignacio Bonasa Alzuria",
+    role: "Brand Ambassador",
+    location: "Toronto, Canada",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/669e46ffa5a1223941197eef7c8c30a0893e82dc-919x1377.jpg",
+  },
+  {
+    name: "Giselle Arellano - Geronimo",
+    role: "Brand Ambassador",
+    location: "Miami, FL, USA",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/37c65f184503537acd5ae3ba154818be2a4d22d2-1131x1600.jpg",
+  },
+  {
+    name: "Argie Nell Nichols",
+    role: "Keynote Speaker",
+    location: "Los Angeles, USA",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/66cd3786899559220f245c756b36714e9062c644-658x800.jpg",
+  },
+  {
+    name: "Dr. Coylette James",
+    role: "Guest Speaker",
+    location: "New York, USA",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/95a6878f540b87b024f12ad37c2b053e04df353c-400x400.jpg",
+  },
+  {
+    name: "Amanda Bailey",
+    role: "Keynote Speaker",
+    location: "London, UK",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/8ba65824187abb2c0d585954a44b1cd76414f4c4-800x800.jpg",
+  },
+  {
+    name: "Lydia gray",
+    role: "Brand Ambassador",
+    location: "Tokyo, Japan",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/cb1fa9fdd9f9219754cd439d633eca24561733e9-1600x898.jpg",
+  },
+  {
+    name: "Debra Diana",
+    role: "Brand Ambassador",
+    location: "Dubai, UAE",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/78aa206043583c3083a4675aeb91e3e38da149e5-721x721.jpg",
+  },
+  {
+    name: "Sayeda Naosheen Saberi",
+    role: "Guest Speaker",
+    location: "Dubai, UAE",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/3f25a641927853fa89b66b4d67533593b4d8e257-324x306.jpg",
+  },
+  {
+    name: "Dr. Amanda Fernandez",
+    role: "Brand Ambassador",
+    location: "London, UK",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/81ee97b2a90bb68a0f5cf7d4f2dc12594beb0666-800x800.jpg",
+  },
+  {
+    name: "Julia Evans",
+    role: "Brand Ambassador",
+    location: "Paris, France",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/108e2499aeb8471dafffba0cb27bcba6215abcdf-1551x1551.jpg",
+  },
+  {
+    name: "Danielle Hurt",
+    role: "Keynote Speaker",
+    location: "Chicago, USA",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/ea52a73ee7994be531b27b716599404fab191107-400x400.jpg",
+  },
+  {
+    name: "Dorothy D Hart",
+    role: "Guest Speaker",
+    location: "Atlanta, USA",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/177d0a2694677e54843581a3cd6eef4b6dde9d9b-400x400.jpg",
+  },
+  {
+    name: "Kate Campbell",
+    role: "Keynote Speaker",
+    location: "Melbourne, Australia",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/35b9fb87197b2c0c328ac4ad565fe84c38baaee9-1024x1280.jpg",
+  },
+  {
+    name: "Masood Hassan Qureshi",
+    role: "Guest Speaker",
+    location: "Toronto, Canada",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/2e2a7790204f88a4b3fb6ba71dd7dd4edd682fa7-800x1200.jpg",
+  },
+  {
+    name: "Ken Wachsberger",
+    role: "Guest Speaker",
+    location: "Ann Arbor, USA",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/1aba8ac0de4c3f743bd4148639dff3101ad29661-274x229.jpg",
+  },
+  {
+    name: "Jameilla Jenell Robinson-Frazier",
+    role: "Keynote Speaker",
+    location: "Houston, USA",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/30ee0e5753efbc1c05e966860a9eab0e6d548b75-800x800.jpg",
+  },
+  {
+    name: "Helen Perry",
+    role: "Guest Speaker",
+    location: "London, UK",
+    imageUrl: "https://cdn.sanity.io/images/gmr7l147/production/fe677281c07eaf2f8d2a0a353551d415d1d28f70-687x1222.jpg",
+  },
+];
 
 /**
  * SpeakersPage
@@ -55,6 +162,45 @@ export default function SpeakersPage() {
 
     fetchSpeakers();
   }, [isAmbassadorsPage]);
+
+  // Compute full list of 17 speakers, ensuring images and details are cleanly resolved
+  const all17Speakers = useMemo(() => {
+    if (speakers && speakers.length >= 17) {
+      return speakers.slice(0, 17).map((s) => {
+        const fallback = ALL_17_SPEAKERS_FALLBACK.find(
+          (f) => f.name.toLowerCase() === s.name?.toLowerCase()
+        );
+        return {
+          ...fallback,
+          ...s,
+          role: s.role || fallback?.role || "Featured Speaker",
+          location: s.location || fallback?.location || "Global Faculty",
+        };
+      });
+    }
+
+    const existingNames = new Set((speakers || []).map((s) => s.name?.toLowerCase()));
+    const missing = ALL_17_SPEAKERS_FALLBACK.filter(
+      (f) => !existingNames.has(f.name.toLowerCase())
+    );
+    return [...(speakers || []), ...missing].slice(0, 17);
+  }, [speakers]);
+
+  const getSpeakerImage = (speaker) => {
+    if (speaker.image) {
+      try {
+        return urlFor(speaker.image).width(600).url();
+      } catch {
+        // continue to fallback
+      }
+    }
+    return (
+      speaker.imageUrl ||
+      speaker.img ||
+      speaker.legacyImageUrl ||
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=80"
+    );
+  };
 
   const roles = [
     { icon: "🎤", title: "Expert Keynotes", desc: "Our speakers deliver high-impact keynote presentations at global conferences and panel discussions.", color: "#7B2FBE" },
@@ -151,7 +297,56 @@ export default function SpeakersPage() {
               })}
             </div>
           ) : (
-            <AnimatedSpeakersGallery speakers={speakers} />
+            <>
+              {/* Circular Orbital Animation */}
+              <AnimatedSpeakersGallery speakers={speakers} />
+
+              {/* Interactive 3D Parallax Masonry Grid with all 17 Speakers */}
+              <div className="speaker-masonry-section">
+                <div className="speaker-masonry-header">
+                  <span className="section-tag" style={{ color: "#F47B20" }}>
+                    Global Faculty &amp; Keynotes
+                  </span>
+                  <h2 className="section-title">
+                    Distinguished <em style={{ color: "#F47B20" }}>Speakers Gallery</em>
+                  </h2>
+                  <p className="section-desc" style={{ margin: "0 auto" }}>
+                    Explore all 17 esteemed global keynote speakers, researchers, and thought leaders shaping our 2026–2027 summits. Hover over each portrait to experience the interactive 3D parallax tilt.
+                  </p>
+                </div>
+
+                <MasonryGrid
+                  items={all17Speakers}
+                  className="masonry-columns columns-1 sm:columns-2 lg:columns-3 xl:columns-4"
+                  gap="1.5rem"
+                  renderItem={(speaker, index) => {
+                    const imgUrl = getSpeakerImage(speaker);
+
+                    return (
+                      <div className="speaker-masonry-card">
+                        <div className="speaker-masonry-img-wrapper">
+                          <img
+                            src={imgUrl}
+                            alt={speaker.name || `Speaker ${index + 1}`}
+                            className="speaker-masonry-img"
+                            loading="lazy"
+                            onError={(e) => {
+                              // If CDN image fails, fallback to unsplash
+                              e.currentTarget.src =
+                                "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600&q=80";
+                            }}
+                          />
+                          <div className="speaker-masonry-overlay" />
+                          <div className="speaker-masonry-name-plate">
+                            <h3 className="speaker-masonry-name">{speaker.name}</h3>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+              </div>
+            </>
           )}
         </div>
 

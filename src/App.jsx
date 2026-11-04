@@ -14,6 +14,7 @@ import RegisterPage    from "./pages/RegisterPage";
 import PoliciesPage    from "./pages/PoliciesPage";
 import PaymentSuccess  from "./pages/PaymentSuccess";
 import PaymentCancel   from "./pages/PaymentCancel";
+import BankTransferPage from "./pages/BankTransferPage";
 import Navbar          from "./components/Navbar";
 import "./styles/global.css";
 
@@ -73,6 +74,7 @@ function PaymentCancellationRedirect() {
  *   /sponsors      → Sponsors & Organizers
  *   /about         → About Us
  *   /contact       → Contact Us (Integrated FAQ)
+ *   /bank-transfer → Bank Transfer Payment Page
  */
 export default function App() {
   return (
@@ -95,6 +97,7 @@ export default function App() {
         <Route path="/register"     element={<RegisterPage />}    />
         <Route path="/payment-success" element={<PaymentSuccess />} />
         <Route path="/payment-cancel"  element={<PaymentCancel />}  />
+        <Route path="/bank-transfer"   element={<BankTransferPage />} />
         <Route path="/policies"     element={<PoliciesPage />}    />
       </Routes>
     </BrowserRouter>

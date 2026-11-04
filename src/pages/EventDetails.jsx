@@ -7,9 +7,19 @@ import { PortableText } from "@portabletext/react";
 import { motion, AnimatePresence } from "framer-motion";
 import "../styles/EventDetails.css";
 
-const AGENDA_SLIDES = [
+const JULY_AGENDA_SLIDES = [
   { src: "/VS-2026/EST.jpg", title: "EST Time Zone Schedule" },
   { src: "/VS-2026/Paris.jpg", title: "Paris Time Zone Schedule" }
+];
+
+const NOV_DUBAI_AGENDA_SLIDES = [
+  { src: "/pad(2).jpeg", title: "Room 1 Schedule" },
+  { src: "/pad(1).jpeg", title: "Room 2 Schedule" }
+];
+
+const NOV_18_DUBAI_AGENDA_SLIDES = [
+  { src: "/virtualA.jpeg", title: "EST Time Zone Schedule" },
+  { src: "/virtualB.jpeg", title: "Paris Time Zone Schedule" }
 ];
 
 /**
@@ -24,28 +34,61 @@ export default function EventDetails() {
   const [zoomedImage, setZoomedImage] = useState(null);
   const [currentAgendaSlide, setCurrentAgendaSlide] = useState(0);
 
+  const isJulyEvent = Boolean(
+    event?.date &&
+    event.date.toLowerCase().includes("jul") &&
+    event.date.includes("20") &&
+    event.date.includes("2026")
+  );
+
+  const isNovDubaiEvent = Boolean(
+    event?.date &&
+    event.date.toLowerCase().includes("nov") &&
+    (event.date.includes("25") || event.date.includes("26") || event.date.includes("27")) &&
+    !event.date.includes("18")
+  );
+
+  const isNov18DubaiEvent = Boolean(
+    (event?.date &&
+      event.date.toLowerCase().includes("nov") &&
+      event.date.includes("18")) ||
+      event?.slug?.current?.includes("18-20") ||
+      event?._id?.includes("nov-18-20")
+  );
+
+  const agendaSlides = isNov18DubaiEvent
+    ? NOV_18_DUBAI_AGENDA_SLIDES
+    : isNovDubaiEvent
+    ? NOV_DUBAI_AGENDA_SLIDES
+    : isJulyEvent
+    ? JULY_AGENDA_SLIDES
+    : [];
+
   const nextSlide = (e) => {
     if (e) e.stopPropagation();
-    setCurrentAgendaSlide((prev) => (prev + 1) % AGENDA_SLIDES.length);
+    if (!agendaSlides.length) return;
+    setCurrentAgendaSlide((prev) => (prev + 1) % agendaSlides.length);
   };
   
   const prevSlide = (e) => {
     if (e) e.stopPropagation();
-    setCurrentAgendaSlide((prev) => (prev - 1 + AGENDA_SLIDES.length) % AGENDA_SLIDES.length);
+    if (!agendaSlides.length) return;
+    setCurrentAgendaSlide((prev) => (prev - 1 + agendaSlides.length) % agendaSlides.length);
   };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (!agendaSlides.length) return;
       if (zoomedImage) {
          if (e.key === "ArrowRight") {
-            const currentIndex = AGENDA_SLIDES.findIndex(s => s.src === zoomedImage);
+            const currentIndex = agendaSlides.findIndex(s => s.src === zoomedImage);
             if(currentIndex !== -1) {
-                setZoomedImage(AGENDA_SLIDES[(currentIndex + 1) % AGENDA_SLIDES.length].src);
+                setZoomedImage(agendaSlides[(currentIndex + 1) % agendaSlides.length].src);
             }
          } else if (e.key === "ArrowLeft") {
-            const currentIndex = AGENDA_SLIDES.findIndex(s => s.src === zoomedImage);
+            const currentIndex = agendaSlides.findIndex(s => s.src === zoomedImage);
             if(currentIndex !== -1) {
-                setZoomedImage(AGENDA_SLIDES[(currentIndex - 1 + AGENDA_SLIDES.length) % AGENDA_SLIDES.length].src);
+                setZoomedImage(agendaSlides[(currentIndex - 1 + agendaSlides.length) % agendaSlides.length].src);
             }
          } else if (e.key === "Escape") {
             setZoomedImage(null);
@@ -59,10 +102,12 @@ export default function EventDetails() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [zoomedImage]);
+  }, [zoomedImage, agendaSlides]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    setCurrentAgendaSlide(0);
+    setZoomedImage(null);
 
     const fetchEvent = async () => {
       try {
@@ -269,7 +314,7 @@ export default function EventDetails() {
               </Link>
             </div>
 
-            {event.date && event.date.toLowerCase().includes("jul") && event.date.includes("20") && event.date.includes("2026") && (
+            {agendaSlides.length > 0 && (
               <div style={{ marginTop: "50px", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "40px", position: "relative" }}>
                 <h2 style={{ textAlign: "center", marginBottom: "30px", fontSize: "2rem" }}>
                   Tentative <em style={{ color: "#F47B20", fontStyle: "normal" }}>Agenda</em>
@@ -295,15 +340,15 @@ export default function EventDetails() {
                         transition={{ duration: 0.3 }}
                       >
                         <h3 style={{ marginBottom: "15px", color: "#F47B20", textAlign: "center", fontSize: "1.2rem" }}>
-                          {AGENDA_SLIDES[currentAgendaSlide].title}
+                          {agendaSlides[currentAgendaSlide]?.title}
                         </h3>
                         <div 
                           style={{ width: "100%", borderRadius: "12px", border: "1px solid rgba(255,255,255,0.1)", display: "flex", justifyContent: "center", background: "rgba(255,255,255,0.02)", padding: "10px", cursor: "pointer" }} 
-                          onClick={() => setZoomedImage(AGENDA_SLIDES[currentAgendaSlide].src)}
+                          onClick={() => setZoomedImage(agendaSlides[currentAgendaSlide]?.src)}
                         >
                           <img 
-                            src={AGENDA_SLIDES[currentAgendaSlide].src} 
-                            alt={AGENDA_SLIDES[currentAgendaSlide].title} 
+                            src={agendaSlides[currentAgendaSlide]?.src} 
+                            alt={agendaSlides[currentAgendaSlide]?.title} 
                             style={{ maxWidth: "100%", height: "auto", display: "block", borderRadius: "8px" }} 
                           />
                         </div>
@@ -321,7 +366,7 @@ export default function EventDetails() {
                   </button>
                   
                   <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginTop: "25px" }}>
-                    {AGENDA_SLIDES.map((_, idx) => (
+                    {agendaSlides.map((_, idx) => (
                       <div 
                         key={idx} 
                         onClick={() => setCurrentAgendaSlide(idx)}
@@ -354,13 +399,13 @@ export default function EventDetails() {
             &times;
           </button>
           
-          {AGENDA_SLIDES.find(s => s.src === zoomedImage) && (
+          {agendaSlides.find(s => s.src === zoomedImage) && (
             <button 
               onClick={(e) => {
                 e.stopPropagation();
-                const currentIndex = AGENDA_SLIDES.findIndex(s => s.src === zoomedImage);
+                const currentIndex = agendaSlides.findIndex(s => s.src === zoomedImage);
                 if(currentIndex !== -1) {
-                  setZoomedImage(AGENDA_SLIDES[(currentIndex - 1 + AGENDA_SLIDES.length) % AGENDA_SLIDES.length].src);
+                  setZoomedImage(agendaSlides[(currentIndex - 1 + agendaSlides.length) % agendaSlides.length].src);
                 }
               }}
               style={{ position: 'absolute', left: '30px', background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', fontSize: '3rem', width: '60px', height: '60px', borderRadius: '50%', cursor: 'pointer', zIndex: 1000000, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: "background 0.3s" }}
@@ -373,13 +418,13 @@ export default function EventDetails() {
 
           <img src={zoomedImage} alt="Zoomed Schedule" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '4px' }} onClick={(e) => e.stopPropagation()} />
 
-          {AGENDA_SLIDES.find(s => s.src === zoomedImage) && (
+          {agendaSlides.find(s => s.src === zoomedImage) && (
             <button 
               onClick={(e) => {
                 e.stopPropagation();
-                const currentIndex = AGENDA_SLIDES.findIndex(s => s.src === zoomedImage);
+                const currentIndex = agendaSlides.findIndex(s => s.src === zoomedImage);
                 if(currentIndex !== -1) {
-                  setZoomedImage(AGENDA_SLIDES[(currentIndex + 1) % AGENDA_SLIDES.length].src);
+                  setZoomedImage(agendaSlides[(currentIndex + 1) % agendaSlides.length].src);
                 }
               }}
               style={{ position: 'absolute', right: '30px', background: 'rgba(255,255,255,0.1)', border: 'none', color: '#fff', fontSize: '3rem', width: '60px', height: '60px', borderRadius: '50%', cursor: 'pointer', zIndex: 1000000, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: "background 0.3s" }}

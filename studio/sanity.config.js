@@ -14,6 +14,24 @@ export default defineConfig({
         S.list()
           .title('Content')
           .items([
+            // Events section (ordered by recently updated by default)
+            S.listItem()
+              .title('📅 Events')
+              .id('event')
+              .child(
+                S.documentTypeList('event')
+                  .title('Events')
+                  .defaultOrdering([{ field: '_updatedAt', direction: 'desc' }])
+              ),
+            // Conference Year Series
+            S.listItem()
+              .title('🗓️ Conference Years')
+              .id('eventYear')
+              .child(
+                S.documentTypeList('eventYear')
+                  .title('Conference Years')
+              ),
+            S.divider(),
             // Blog section
             S.listItem()
               .title('✍️ Blog Posts')
@@ -44,7 +62,7 @@ export default defineConfig({
             S.divider(),
             // All other document types (auto-generated)
             ...S.documentTypeListItems().filter(
-              (item) => !['gallery', 'post', 'registrationSettings'].includes(item.getId())
+              (item) => !['gallery', 'post', 'registrationSettings', 'event', 'eventYear'].includes(item.getId())
             ),
           ]),
     }),
@@ -56,6 +74,50 @@ export default defineConfig({
         name: 'event',
         title: 'Event',
         type: 'document',
+        orderings: [
+          {
+            title: 'Recently Updated',
+            name: 'updatedAtDesc',
+            by: [{ field: '_updatedAt', direction: 'desc' }]
+          },
+          {
+            title: 'Event Date (Newest first)',
+            name: 'dateDesc',
+            by: [{ field: 'date', direction: 'desc' }]
+          },
+          {
+            title: 'Event Date (Oldest first)',
+            name: 'dateAsc',
+            by: [{ field: 'date', direction: 'asc' }]
+          },
+          {
+            title: 'Title (A-Z)',
+            name: 'titleAsc',
+            by: [{ field: 'title', direction: 'asc' }]
+          },
+          {
+            title: 'Recently Created',
+            name: 'createdAtDesc',
+            by: [{ field: '_createdAt', direction: 'desc' }]
+          }
+        ],
+        preview: {
+          select: {
+            title: 'title',
+            date: 'date',
+            year: 'eventYear.year',
+            location: 'location',
+            media: 'image'
+          },
+          prepare({ title, date, year, location, media }) {
+            const meta = [year ? `[${year}]` : '', date, location].filter(Boolean).join(' · ');
+            return {
+              title: title || 'Untitled Event',
+              subtitle: meta,
+              media
+            }
+          }
+        },
         fields: [
           { name: 'title', type: 'string', title: 'Title' },
           { name: 'slug', type: 'slug', title: 'Slug', options: { source: 'title', maxLength: 96 } },

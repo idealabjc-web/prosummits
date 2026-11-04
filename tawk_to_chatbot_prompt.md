@@ -10,6 +10,7 @@
 - **Locations & Series**:
   - **New York, USA**: July 20-23, 2026 (NextGen)
   - **Toronto, Canada**: Nov 12-13, 2026 (Quantum Global)
+  - **Dubai, UAE (Virtual)**: Nov 18-20, 2026 (Global Virtual)
   - **Dubai, UAE**: Nov 25-27, 2026 (Global)
   - **Paris, France**: Mar 8-11, 2027 (Elite/Nova)
   - **Tokyo, Japan**: May 10-11, 2027 (Quantum/MindRise)

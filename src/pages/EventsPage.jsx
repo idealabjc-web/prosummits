@@ -241,8 +241,11 @@ export default function EventsPage() {
                     }
                   });
 
-                  return allVisibleEvents.length > 0 ? (
-                    allVisibleEvents.map((e, i) => (
+                  // Ensure events are always sorted chronologically by date
+                  const sortedVisibleEvents = sortEventsByDate(allVisibleEvents);
+
+                  return sortedVisibleEvents.length > 0 ? (
+                    sortedVisibleEvents.map((e, i) => (
                       <div key={e._id || i} className="ev-card">
                         <div className="ev-thumb">
                           <img src={e.image ? urlFor(e.image).width(600).url() : (e.legacyImageUrl || "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&q=80")} alt={e.title} />
