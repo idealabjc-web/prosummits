@@ -123,7 +123,7 @@ export default defineConfig({
           { name: 'slug', type: 'slug', title: 'Slug', options: { source: 'title', maxLength: 96 } },
           { name: 'date', type: 'string', title: 'Date' },
           { name: 'location', type: 'string', title: 'Location' },
-          { name: 'type', type: 'string', title: 'Type', options: { list: ['🌍 Hybrid', '💻 Online'] } },
+          { name: 'type', type: 'string', title: 'Type', options: { list: ['🌍 Hybrid', '💻 Online', '💻 Virtual'] } },
           { name: 'badge', type: 'string', title: 'Badge' },
           { name: 'bdColor', type: 'string', title: 'Badge Color (Hex)' },
           { name: 'dateColor', type: 'string', title: 'Date Color (Hex)' },
@@ -147,6 +147,9 @@ export default defineConfig({
             description: 'Key themes for this specific event/conference.'
           },
           { name: 'legacyImageUrl', type: 'url', title: 'Legacy Image URL' },
+          { name: 'isPodcast', type: 'boolean', title: 'Dr P Podcast Series Event', initialValue: false },
+          { name: 'externalUrl', type: 'url', title: 'External Event URL' },
+          { name: 'calendlyUrl', type: 'url', title: 'Calendly Booking URL' },
           // { name: 'price', type: 'string', title: 'Price', initialValue: 'Free' },
           {
             name: 'eventYear',
