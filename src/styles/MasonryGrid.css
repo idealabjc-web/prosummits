@@ -110,9 +110,13 @@
 }
 
 /* ── Section container ── */
+.speakers-page-content {
+  max-width: 1360px;
+}
+
 .speaker-masonry-section {
   margin-top: 60px;
-  margin-bottom: 80px;
+  margin-bottom: 96px;
 }
 
 .speaker-masonry-header {

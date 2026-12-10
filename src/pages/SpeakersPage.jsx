@@ -135,17 +135,17 @@ export default function SpeakersPage() {
     const fetchSpeakers = async () => {
       try {
         const query = isAmbassadorsPage 
-          ? `*[_type == "speaker" && personType == "ambassador"]`
-          : `*[_type == "speaker" && (personType == "speaker" || !defined(personType))]`;
+          ? `*[_type == "speaker" && personType == "ambassador"] | order(_createdAt desc)`
+          : `*[_type == "speaker" && (personType == "speaker" || !defined(personType))] | order(_createdAt desc)`;
           
         const data = await client.fetch(query);
         const fallbackData = SPEAKERS.filter(s => 
           isAmbassadorsPage ? s.personType === "ambassador" : s.personType !== "ambassador"
         );
         if (data && data.length > 0) {
-          // Merge: use Sanity data + any local speakers not already in Sanity (by name)
-          const sanityNames = new Set(data.map(s => s.name?.toLowerCase()));
-          const extras = fallbackData.filter(s => !sanityNames.has(s.name?.toLowerCase()));
+          // Merge: use ALL Sanity speakers + any local speakers not already in Sanity (by trimmed name)
+          const sanityNames = new Set(data.map(s => s.name?.trim().toLowerCase()).filter(Boolean));
+          const extras = fallbackData.filter(s => !sanityNames.has(s.name?.trim().toLowerCase()));
           setSpeakers([...data, ...extras]);
         } else {
           setSpeakers(fallbackData);
@@ -163,27 +163,33 @@ export default function SpeakersPage() {
     fetchSpeakers();
   }, [isAmbassadorsPage]);
 
-  // Compute full list of 17 speakers, ensuring images and details are cleanly resolved
-  const all17Speakers = useMemo(() => {
-    if (speakers && speakers.length >= 17) {
-      return speakers.slice(0, 17).map((s) => {
-        const fallback = ALL_17_SPEAKERS_FALLBACK.find(
-          (f) => f.name.toLowerCase() === s.name?.toLowerCase()
-        );
-        return {
-          ...fallback,
-          ...s,
-          role: s.role || fallback?.role || "Featured Speaker",
-          location: s.location || fallback?.location || "Global Faculty",
-        };
-      });
+  // Display ALL speakers from Sanity (plus fallback speakers if Sanity is unreachable), with NO hard limit
+  const allSpeakers = useMemo(() => {
+    const resolvedFromLive = (speakers || []).map((s) => {
+      const normalizedName = s.name?.trim().toLowerCase();
+      const fallback = ALL_17_SPEAKERS_FALLBACK.find(
+        (f) => f.name.trim().toLowerCase() === normalizedName
+      );
+      return {
+        ...fallback,
+        ...s,
+        name: s.name?.trim() || fallback?.name || "Featured Speaker",
+        role: s.role || fallback?.role || "Featured Speaker",
+        location: s.location || fallback?.location || "Global Faculty",
+      };
+    });
+
+    if (resolvedFromLive.length === 0) {
+      return ALL_17_SPEAKERS_FALLBACK;
     }
 
-    const existingNames = new Set((speakers || []).map((s) => s.name?.toLowerCase()));
-    const missing = ALL_17_SPEAKERS_FALLBACK.filter(
-      (f) => !existingNames.has(f.name.toLowerCase())
+    const existingNames = new Set(
+      resolvedFromLive.map((s) => s.name?.trim().toLowerCase()).filter(Boolean)
     );
-    return [...(speakers || []), ...missing].slice(0, 17);
+    const missingFallbacks = ALL_17_SPEAKERS_FALLBACK.filter(
+      (f) => !existingNames.has(f.name.trim().toLowerCase())
+    );
+    return [...resolvedFromLive, ...missingFallbacks];
   }, [speakers]);
 
   const getSpeakerImage = (speaker) => {
@@ -271,7 +277,7 @@ export default function SpeakersPage() {
         </div>
       </div>
 
-      <div className="page-content">
+      <div className="page-content speakers-page-content">
         <div style={{ marginBottom: 64 }}>
           {loading ? (
             <div style={{ textAlign: 'center', padding: '40px', color: 'rgba(255,255,255,.4)' }}>
@@ -301,7 +307,7 @@ export default function SpeakersPage() {
               {/* Circular Orbital Animation */}
               <AnimatedSpeakersGallery speakers={speakers} />
 
-              {/* Interactive 3D Parallax Masonry Grid with all 17 Speakers */}
+              {/* Interactive 3D Parallax Masonry Grid with ALL Speakers */}
               <div className="speaker-masonry-section">
                 <div className="speaker-masonry-header">
                   <span className="section-tag" style={{ color: "#F47B20" }}>
@@ -311,12 +317,12 @@ export default function SpeakersPage() {
                     Distinguished <em style={{ color: "#F47B20" }}>Speakers Gallery</em>
                   </h2>
                   <p className="section-desc" style={{ margin: "0 auto" }}>
-                    Explore all 17 esteemed global keynote speakers, researchers, and thought leaders shaping our 2026–2027 summits. Hover over each portrait to experience the interactive 3D parallax tilt.
+                    Explore all {allSpeakers.length} esteemed global keynote speakers, researchers, and thought leaders shaping our 2026–2027 summits. Hover over each portrait to experience the interactive 3D parallax tilt.
                   </p>
                 </div>
 
                 <MasonryGrid
-                  items={all17Speakers}
+                  items={allSpeakers}
                   className="masonry-columns columns-1 sm:columns-2 lg:columns-3 xl:columns-4"
                   gap="1.5rem"
                   renderItem={(speaker, index) => {

@@ -1,7 +1,6 @@
 import * as React from 'react';
 import {
   motion,
-  useInView,
   useMotionValue,
   useTransform,
   useSpring,
@@ -92,53 +91,36 @@ const MasonryGrid = <T,>({
   gap = '1rem',
   staggerDelay = 0.05,
 }: MasonryGridProps<T>) => {
-  const containerRef = React.useRef(null);
-  const isInView = useInView(containerRef, { once: true, amount: 0.2 });
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: staggerDelay,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: 0.5,
-        ease: 'easeOut',
-      },
-    },
-  };
-
   return (
-    <motion.div
-      ref={containerRef}
+    <div
       className={cn('w-full', className)}
       style={{ columnGap: gap }}
-      initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
-      variants={containerVariants}
       role="list"
     >
-      {items.map((item, index) => (
-        <motion.div
-          key={index}
-          className="mb-4 break-inside-avoid"
-          variants={itemVariants}
-          role="listitem"
-        >
-          {/* ✨ Using the new GridItem wrapper for the parallax effect */}
-          <GridItem>{renderItem(item, index)}</GridItem>
-        </motion.div>
-      ))}
-    </motion.div>
+      {items.map((item, index) => {
+        const record = item as { _id?: string; id?: string | number; name?: string } | null;
+        const itemKey = record?._id || record?.id || (record?.name ? `${record.name}-${index}` : index);
+
+        return (
+          <motion.div
+            key={itemKey}
+            className="mb-4 break-inside-avoid"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{
+              duration: 0.45,
+              ease: 'easeOut',
+              delay: (index % 4) * staggerDelay,
+            }}
+            role="listitem"
+          >
+            {/* ✨ Using the new GridItem wrapper for the parallax effect */}
+            <GridItem>{renderItem(item, index)}</GridItem>
+          </motion.div>
+        );
+      })}
+    </div>
   );
 };
 
